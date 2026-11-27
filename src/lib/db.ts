@@ -514,7 +514,7 @@ export async function getUserByReferralCode(code: string): Promise<DbUser | unde
 export async function getUserById(id: string): Promise<DbUser | undefined> {  return (await q1("SELECT * FROM users WHERE id = ?", id)) as DbUser | undefined;
 }
 
-export async function createUser(input: { name: string; email: string; password: string; company?: string; phone?: string; role?: "user" | "admin"; verified?: number; referred_by?: string | null }): Promise<DbUser> {  const user: DbUser = {
+export async function createUser(input: { name: string; email: string; password: string; company?: string; phone?: string; role?: "user" | "admin" | "superadmin"; verified?: number; referred_by?: string | null }): Promise<DbUser> {  const user: DbUser = {
     id: randomUUID(),
     name: input.name,
     email: input.email.toLowerCase(),
