@@ -488,7 +488,7 @@ export function ProductDetail({
                     <ul className="grid grid-cols-1 gap-2 text-sm text-gray-600 sm:grid-cols-2">
                       <li>• 1 × {product.name}</li>
                       <li>• Certificate of conformance</li>
-                      <li>• Product documents & user guides (where available)
+                      <li>• Product documents & user guides (where available)</li>
                       <li>• KimSafety 12-month warranty cover</li>
                     </ul>
                   </div>

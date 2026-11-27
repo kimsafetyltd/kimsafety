@@ -892,7 +892,15 @@ const DEFAULT_FEATURED_CATEGORIES: FeaturedCategory[] = [
 ];
 
 export async function getFeaturedCategories(): Promise<FeaturedCategory[]> {
-  const raw = await getSetting("featured_categories");
+  // Build-safe: a suspended/unreachable DB must never fail prerendering —
+  // fall back to the static grid until the next revalidation.
+  let raw: string;
+  try {
+    raw = await getSetting("featured_categories");
+  } catch (err) {
+    console.error("[categories] featured fetch failed, serving defaults:", (err as Error).message);
+    return DEFAULT_FEATURED_CATEGORIES;
+  }
   if (!raw) return DEFAULT_FEATURED_CATEGORIES;
   try {
     const parsed: unknown = JSON.parse(raw);

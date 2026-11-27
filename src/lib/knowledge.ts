@@ -4,7 +4,16 @@ import { sanitizePostHtml } from "@/lib/blog";
 import type { Guide } from "@/lib/types";
 
 export async function mergedGuides(): Promise<Guide[]> {
-  const rows = await listAdminGuides();
+  // Build-safe: when the DB is unreachable (no DATABASE_URL at build time,
+  // suspended Neon compute), serve the static guides so prerendering never
+  // fails. The next ISR revalidation picks up admin edits once DB is back.
+  let rows: Awaited<ReturnType<typeof listAdminGuides>>;
+  try {
+    rows = await listAdminGuides();
+  } catch (err) {
+    console.error("[knowledge] admin guides fetch failed, serving static guides:", (err as Error).message);
+    return [...guides];
+  }
   const overrides = rows.reduce<Record<string, Record<string, unknown>>>((acc, row) => {
     acc[row.slug] = JSON.parse(String(row.data)) as Record<string, unknown>;
     return acc;

@@ -31,7 +31,14 @@ export const metadata: Metadata = {
 };
 
 export default async function BlogPage() {
-  const posts = await listPosts();
+  // Build-safe: prerendering must not fail when the DB is unreachable —
+  // the empty state below renders instead, until the next revalidation.
+  let posts: Awaited<ReturnType<typeof listPosts>> = [];
+  try {
+    posts = await listPosts();
+  } catch (err) {
+    console.error("[blog] listPosts failed during build, serving empty fallback:", (err as Error).message);
+  }
 
   return (
     <div className="bg-surface pb-20">

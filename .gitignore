@@ -47,3 +47,8 @@ implementation.md
 todo.md
 .vercel
 .env*
+
+# bulk product photography (126MB) — kept out of git to keep clones and
+# pushes light. Files stay on disk locally; production serves product imagery
+# from admin uploads (DB-backed file-store) and generated art fallbacks.
+/public/images/products/
