@@ -33,8 +33,8 @@ CREATE INDEX IF NOT EXISTS idx_returns_user_id ON returns (user_id);
 CREATE INDEX IF NOT EXISTS idx_returns_order_id ON returns (order_id);
 CREATE INDEX IF NOT EXISTS idx_returns_status ON returns (status);
 CREATE INDEX IF NOT EXISTS idx_product_questions_product_id ON product_questions (product_id);
-CREATE INDEX IF NOT EXISTS idx_product_reviews_product_status ON product_reviews (product_id, status);
-CREATE INDEX IF NOT EXISTS idx_product_reviews_user_product ON product_reviews (user_id, product_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_product_status ON reviews (product_id, status);
+CREATE INDEX IF NOT EXISTS idx_reviews_user_product ON reviews (user_id, product_id);
 
 -- Notifications / addresses: per-user feeds.
 CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications (user_id, read);

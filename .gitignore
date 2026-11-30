@@ -53,3 +53,6 @@ todo.md
 # from admin uploads (DB-backed file-store) and generated art fallbacks.
 /public/images/products/*
 !/public/images/products/product_template.jpg
+
+.vercel
+.env*
