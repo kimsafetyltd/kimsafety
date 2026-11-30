@@ -36,6 +36,9 @@ type MpesaConfig = {
   consumerSecret: string;
   passkey: string;
   shortcode: string;
+  /** Buy-Goods till number. When set, STK pushes use CustomerBuyGoodsOnline
+   *  (PartyB = till); otherwise CustomerPayBillOnline (PartyB = shortcode). */
+  till: string;
 };
 
 function config(): MpesaConfig {
@@ -48,6 +51,7 @@ function config(): MpesaConfig {
     consumerSecret: process.env.MPESA_CONSUMER_SECRET || (sandbox ? SANDBOX_DEFAULTS.consumerSecret : ""),
     passkey: process.env.MPESA_PASSKEY || (sandbox ? SANDBOX_DEFAULTS.passkey : ""),
     shortcode: process.env.MPESA_SHORTCODE || (sandbox ? SANDBOX_DEFAULTS.shortcode : ""),
+    till: (process.env.MPESA_TILL || "").trim(),
   };
 }
 
@@ -273,6 +277,9 @@ export async function mpesaStkPush(input: {
     .slice(0, 14);
   const password = Buffer.from(`${c.shortcode}${c.passkey}${ts}`).toString("base64");
   const phone = normalizeMpesaPhone(input.phone);
+  // Till (Buy Goods) vs Paybill: the shortcode stays as BusinessShortCode in
+  // both modes; only the transaction type and PartyB change.
+  const buyGoods = c.till.length > 0;
 
   const res = await fetch(`${c.baseUrl}/mpesa/stkpush/v1/processrequest`, {
     method: "POST",
@@ -281,10 +288,10 @@ export async function mpesaStkPush(input: {
       BusinessShortCode: c.shortcode,
       Password: password,
       Timestamp: ts,
-      TransactionType: "CustomerPayBillOnline",
+      TransactionType: buyGoods ? "CustomerBuyGoodsOnline" : "CustomerPayBillOnline",
       Amount: Math.round(input.amount),
       PartyA: phone,
-      PartyB: c.shortcode,
+      PartyB: buyGoods ? c.till : c.shortcode,
       PhoneNumber: phone,
       CallBackURL: input.callbackUrl,
       AccountReference: input.accountRef.slice(0, 12),
