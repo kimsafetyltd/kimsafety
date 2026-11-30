@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Check, Download, Loader2, CircleAlert, Lock, Receipt } from "lucide-react";
+import { Check, Download, Loader2, CircleAlert, Lock, Receipt, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function CheckoutSuccessPage() {
@@ -32,6 +32,7 @@ function CheckoutSuccessInner() {
   const [payment, setPayment] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
+  const [payMsg, setPayMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -133,10 +134,11 @@ function CheckoutSuccessInner() {
     };
   }, [orderId, cleanToken, reference]);
 
-  const retryCard = async () => {
+  const retryPayment = async () => {
     if (retrying || !orderId || !cleanToken) return;
     setRetrying(true);
     setRetryError(null);
+    setPayMsg(null);
     try {
       const res = await fetch("/api/payments/initiate", {
         method: "POST",
@@ -147,6 +149,8 @@ function CheckoutSuccessInner() {
       if (!res.ok) throw new Error(json.error ?? "Payment could not be started");
       if (json.method === "card" && json.authorizationUrl) {
         window.location.assign(json.authorizationUrl);
+      } else if (json.method === "mpesa") {
+        setPayMsg("A new STK push has been sent — check your phone and enter your M-Pesa PIN within a minute.");
       }
     } catch (err) {
       setRetryError(err instanceof Error ? err.message : "Payment could not be started. Contact us on WhatsApp for help.");
@@ -192,13 +196,34 @@ function CheckoutSuccessInner() {
           </p>
           <div className="mt-3">
             <button
-              onClick={retryCard}
+              onClick={retryPayment}
               disabled={retrying}
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-safety-500 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {retrying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lock className="h-4 w-4" />}
               {retrying ? "Starting payment…" : "Retry card payment"}
             </button>
+            {retryError && <p className="mt-2 text-center text-xs font-semibold text-danger">{retryError}</p>}
+          </div>
+        </div>
+      )}
+      {status === "pending" && payment === "mpesa" && (
+        <div className="w-full max-w-md rounded-2xl border border-amber-200 bg-white p-5 text-left shadow-card">
+          <p className="text-sm font-bold text-navy-900">M-Pesa payment not completed</p>
+          <p className="mt-1 text-xs leading-relaxed text-gray-600">
+            No prompt? Make sure the phone is on with the M-Pesa line active, then resend — enter your PIN within a
+            minute of the new prompt.
+          </p>
+          <div className="mt-3">
+            <button
+              onClick={retryPayment}
+              disabled={retrying}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-safety-500 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {retrying ? <Loader2 className="h-4 w-4 animate-spin" /> : <Smartphone className="h-4 w-4" />}
+              {retrying ? "Sending push…" : "Resend M-Pesa STK push"}
+            </button>
+            {payMsg && <p className="mt-2 text-center text-xs font-semibold text-emerald-700">{payMsg}</p>}
             {retryError && <p className="mt-2 text-center text-xs font-semibold text-danger">{retryError}</p>}
           </div>
         </div>

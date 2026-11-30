@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOrderById, setOrderPaid, setMpesaTransaction } from "@/lib/db";
+import { getOrderById, setOrderPaid, setMpesaTransaction, recordMpesaResult } from "@/lib/db";
 import { MPESA_COOLDOWN_MS, MPESA_MAX_ATTEMPTS, mpesaQueryCheckout, mpesaFetchReceipt } from "@/lib/payments/mpesa";
 import { sendPaidInvoiceEmail } from "@/lib/mailer";
 import { rateLimit, tooMany } from "@/lib/rate-limit";
@@ -73,7 +73,10 @@ export async function GET(req: Request) {
           Object.assign(order, fresh);
         } else if (q.resultCode && q.resultDesc && q.resultCode !== "1032") {
           // Record genuine failures (not 1032 = user-cancelled/pending) so the
-          // UI can explain them. 1032 is treated as "still waiting".
+          // UI can explain them. 1032 is treated as "still waiting". Recording
+          // here is safe: this branch only queries the order's CURRENT
+          // checkout ID, and a resend clears the fields for the new attempt.
+          await recordMpesaResult(order.id, q.resultCode, q.resultDesc);
           console.info(`[status] STK query ${order.id}: ${q.resultCode} ${q.resultDesc}`);
         }
       } catch (err) {

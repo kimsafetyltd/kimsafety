@@ -45,6 +45,7 @@ export type AccountOrder = {
   payment: string;
   paid?: number;
   created_at: string;
+  payment_token?: string | null;
 };
 export type AccountQuote = {
   id: string;

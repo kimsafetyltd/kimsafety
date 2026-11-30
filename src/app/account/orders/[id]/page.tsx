@@ -61,10 +61,13 @@ export default function AccountOrderDetailPage() {
     setPayMsg(null);
     setPayErr(null);
     try {
+      // Signed-in owners pass via session; guest-placed orders viewed here need
+      // the order's own payment token (already visible to this client via the
+      // order fetch above) or the server answers 403 and no push is sent.
       const res = await fetch("/api/payments/initiate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderId: id }),
+        body: JSON.stringify({ orderId: id, token: order?.payment_token ?? undefined }),
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
