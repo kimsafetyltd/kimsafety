@@ -71,23 +71,33 @@ export default async function GuidePage({ params }: { params: { slug: string } }
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
       />
-      <div className="border-b border-line bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
-          <nav className="mb-6 text-xs text-gray-400" aria-label="Breadcrumb">
+      <div className="relative overflow-hidden bg-navy-900 text-white">
+        <Image
+          src="/images/hero/hero2.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/80 to-navy-900/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-900/70 via-transparent to-navy-900/30" />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 lg:px-8">
+          <nav className="mb-6 text-xs text-white/60" aria-label="Breadcrumb">
             <ol className="flex items-center gap-1.5">
-              <li><Link href="/" className="hover:text-navy-900">Home</Link></li>
+              <li><Link href="/" className="hover:text-white">Home</Link></li>
               <li>/</li>
-              <li><Link href="/knowledge" className="hover:text-navy-900">Knowledge Center</Link></li>
+              <li><Link href="/knowledge" className="hover:text-white">Knowledge Center</Link></li>
               <li>/</li>
-              <li className="font-semibold text-navy-900" aria-current="page">{guide.title}</li>
+              <li className="font-semibold text-white" aria-current="page">{guide.title}</li>
             </ol>
           </nav>
 
-          <span className="text-xs font-bold uppercase tracking-widest text-safety-600">{guide.category}</span>
-          <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight text-navy-900 lg:text-4xl">
+          <span className="text-xs font-bold uppercase tracking-widest text-safety-300">{guide.category}</span>
+          <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight tracking-tight text-white lg:text-4xl">
             {guide.title}
           </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-gray-400">
+          <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-white/60">
             <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {guide.readTime}</span>
             <span className="flex items-center gap-1.5"><CalendarDays className="h-3.5 w-3.5" /> Updated July 2026</span>
             <span>By the KimSafety HSE Team</span>

@@ -99,24 +99,34 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
       />
-      <div className="border-b border-line bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-10 lg:px-8">
-          <nav className="mb-6 text-xs text-gray-400" aria-label="Breadcrumb">
+      <div className="relative overflow-hidden bg-navy-900 text-white">
+        <Image
+          src="/images/hero/hero2.jpg"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-navy-900 via-navy-900/80 to-navy-900/40" />
+        <div className="absolute inset-0 bg-gradient-to-t from-navy-900/70 via-transparent to-navy-900/30" />
+        <div className="relative mx-auto max-w-6xl px-4 py-10 lg:px-8">
+          <nav className="mb-6 text-xs text-white/60" aria-label="Breadcrumb">
             <ol className="flex items-center gap-1.5">
-              <li><Link href="/" className="hover:text-navy-900">Home</Link></li>
+              <li><Link href="/" className="hover:text-white">Home</Link></li>
               <li>/</li>
-              <li><Link href="/blog" className="hover:text-navy-900">Blog</Link></li>
+              <li><Link href="/blog" className="hover:text-white">Blog</Link></li>
               <li>/</li>
-              <li className="font-semibold text-navy-900" aria-current="page">{post.title}</li>
+              <li className="font-semibold text-white" aria-current="page">{post.title}</li>
             </ol>
           </nav>
-          <span className="mt-4 inline-block rounded-full bg-safety-50 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-safety-700">
+          <span className="mt-4 inline-block rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-safety-300">
             {post.category}
           </span>
-          <h1 className="mt-3 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-navy-900 lg:text-4xl">
+          <h1 className="mt-3 max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-tight text-white lg:text-4xl">
             {post.title}
           </h1>
-          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-gray-400">
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-white/60">
             <span className="flex items-center gap-1.5">
               <User className="h-3.5 w-3.5" /> {post.author}
             </span>
