@@ -34,7 +34,7 @@ export async function GET(req: Request) {
   const s = await getAllSettings();
   const COMPANY = {
     name: s.site_name || FALLBACK_COMPANY.name,
-    address: s.address || FALLBACK_COMPANY.address,
+    address: s.address || "", // Shop location hidden until confirmed (settings-defaults).
     phone: s.phone || FALLBACK_COMPANY.phone,
     email: s.email || FALLBACK_COMPANY.email,
     website: FALLBACK_COMPANY.website,
@@ -106,11 +106,13 @@ export async function GET(req: Request) {
       .fontSize(8.5)
       .fillColor("#FFFFFF")
       .text(COMPANY.name, padL, pageH - 48, { width: 300 });
-    doc
-      .font("Helvetica")
-      .fontSize(7.5)
-      .fillColor("#C7D2E0")
-      .text(COMPANY.address.replace(/\n/g, " "), padL, pageH - 38, { width: 360 });
+    if (COMPANY.address) {
+      doc
+        .font("Helvetica")
+        .fontSize(7.5)
+        .fillColor("#C7D2E0")
+        .text(COMPANY.address.replace(/\n/g, " "), padL, pageH - 38, { width: 360 });
+    }
     doc
       .fontSize(7.5)
       .fillColor("#93A5BE")
@@ -176,7 +178,7 @@ export async function GET(req: Request) {
     .font("Helvetica")
     .fontSize(9)
     .fillColor("#374151")
-    .text(`${COMPANY.name}\n${COMPANY.address}\n${COMPANY.phone} · ${COMPANY.email}`, padL, 132, { width: 240, lineGap: 2 });
+    .text(`${COMPANY.name}\n${COMPANY.address ? COMPANY.address + "\n" : ""}${COMPANY.phone} · ${COMPANY.email}`, padL, 132, { width: 240, lineGap: 2 });
 
   const billX = pageW / 2 - 10;
   doc

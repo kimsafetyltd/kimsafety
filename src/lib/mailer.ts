@@ -139,7 +139,9 @@ async function getBrand(): Promise<Brand> {
     whatsapp,
     waLink: `https://wa.me/${whatsapp}`,
     email: s.email || "sales@kimsafety.co.ke",
-    address: s.address || "KimSafety House, Enterprise Road, Industrial Area, Nairobi, Kenya",
+    // Shop location hidden until confirmed (see settings-defaults) — falls back
+    // to empty, never to the old hardcoded address.
+    address: s.address || "",
     website: siteUrl.replace(/^https?:\/\//, ""),
   };
 }
@@ -166,7 +168,7 @@ function renderShell(brand: Brand, body: string): string {
       </div>
       <div style="text-align:center;padding:26px 16px 10px;color:${GRAY};">
         <p style="font-size:13px;font-weight:bold;color:${NAVY};margin:0 0 4px 0;">${esc(brand.site_name)}</p>
-        <p style="font-size:12px;line-height:1.7;margin:0 0 10px 0;">${esc(brand.address)}<br/>${esc(brand.phone)} · <a href="mailto:${esc(brand.email)}" style="color:${GRAY};text-decoration:none;">${esc(brand.email)}</a> · <a href="${siteUrl}" style="color:${GRAY};text-decoration:none;">${esc(brand.website)}</a></p>
+        <p style="font-size:12px;line-height:1.7;margin:0 0 10px 0;">${brand.address ? `${esc(brand.address)}<br/>` : ""}${esc(brand.phone)} · <a href="mailto:${esc(brand.email)}" style="color:${GRAY};text-decoration:none;">${esc(brand.email)}</a> · <a href="${siteUrl}" style="color:${GRAY};text-decoration:none;">${esc(brand.website)}</a></p>
         <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
           <tr>
             <td align="center">

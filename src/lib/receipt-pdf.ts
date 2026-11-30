@@ -72,7 +72,7 @@ export async function buildReceiptPdf(order: InvoiceOrder): Promise<Buffer> {
   const s = await getAllSettings();
   const COMPANY = {
     name: s.site_name || FALLBACK_COMPANY.name,
-    address: s.address || FALLBACK_COMPANY.address,
+    address: s.address || "", // Shop location hidden until confirmed (settings-defaults).
     phone: s.phone || FALLBACK_COMPANY.phone,
     email: s.email || FALLBACK_COMPANY.email,
   };
@@ -111,11 +111,13 @@ export async function buildReceiptPdf(order: InvoiceOrder): Promise<Buffer> {
     doc.rect(0, pageH - 66, pageW, 66).fill(NAVY);
     doc.rect(0, pageH - 69, pageW, 3).fill(SAFETY);
     doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#FFFFFF").text(COMPANY.name, padL, pageH - 48, { width: 300 });
-    doc
-      .font("Helvetica")
-      .fontSize(7.5)
-      .fillColor("#C7D2E0")
-      .text(COMPANY.address.replace(/\n/g, " "), padL, pageH - 38, { width: 360 });
+    if (COMPANY.address) {
+      doc
+        .font("Helvetica")
+        .fontSize(7.5)
+        .fillColor("#C7D2E0")
+        .text(COMPANY.address.replace(/\n/g, " "), padL, pageH - 38, { width: 360 });
+    }
     doc
       .fontSize(7.5)
       .fillColor("#93A5BE")

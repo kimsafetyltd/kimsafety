@@ -56,9 +56,9 @@ export type EngineCtx = {
 };
 
 /**
- * Shared rich-text layout engine for generated PDFs (same engine as the
- * product datasheet) operating on a mutable y reference so callers keep
- * control of pagination state.
+ * Shared rich-text layout engine for generated PDFs (invoices, letters,
+ * catalogs) operating on a mutable y reference so callers keep control of
+ * pagination state.
  */
 export function createTextEngine(pdf: InstanceType<typeof PDFDocument>, ctx: EngineCtx) {
   const LINE_GAP = 3;

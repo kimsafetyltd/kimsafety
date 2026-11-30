@@ -28,7 +28,6 @@ export async function GET(req: Request) {
         // The stored purchase price is authoritative — history must not
         // reprice when the admin later edits catalog prices.
         price: typeof i.price === "number" && i.price > 0 ? i.price : p ? bulkUnitPrice(p, i.qty) : undefined,
-        datasheetIndex: p?.downloads?.findIndex((d) => /datasheet/i.test(d.name || "")),
       };
     }),
   });

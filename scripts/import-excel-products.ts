@@ -45,11 +45,12 @@ function loadEnv(file: string): Record<string, string> {
 }
 
 const env = { ...process.env, ...loadEnv(".env"), ...loadEnv(".env.local") };
-const url = env.DIRECT_URL ?? env.DATABASE_URL;
-if (!url) {
+const rawUrl = env.DIRECT_URL ?? env.DATABASE_URL;
+if (!rawUrl) {
   console.error("import-excel-products: DATABASE_URL is required");
   process.exit(1);
 }
+const url: string = rawUrl;
 
 const APPLY = process.argv.includes("--apply");
 

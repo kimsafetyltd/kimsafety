@@ -8,7 +8,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  FileText,
   ImagePlus,
   Loader2,
   Plus,
@@ -16,7 +15,6 @@ import {
   Save,
   Search,
   Trash2,
-  Upload,
   X,
 } from "lucide-react";
 import { useFetch, AdminCard, adminField } from "@/components/admin/ui";
@@ -28,7 +26,6 @@ import { cn } from "@/lib/utils";
 
 type SpecRow = { label: string; value: string };
 type BulkTier = { qty: string; price: string; savings: string };
-type DownloadRow = { name: string; type: string; file?: string };
 
 type AdminProduct = {
   sku: string;
@@ -64,7 +61,6 @@ type AdminProduct = {
   gallery?: string[];
   specs: SpecRow[];
   bulk: BulkTier[];
-  downloads: DownloadRow[];
   static?: boolean;
 };
 
@@ -91,7 +87,6 @@ const empty: AdminProduct = {
   gallery: [],
   specs: [],
   bulk: [],
-  downloads: [],
 };
 
 function buildSpecs(f: AdminProduct): SpecRow[] {
@@ -154,7 +149,6 @@ export default function AdminProductEditPage() {
         gallery: found.gallery ?? [],
         specs: found.specs ?? [],
         bulk: found.bulk ?? [],
-        downloads: found.downloads ?? [],
       });
       setLoaded(true);
       refPrice.current = found.price;
@@ -239,7 +233,6 @@ export default function AdminProductEditPage() {
       tags: form.tags.filter(Boolean),
       features: (form.features ?? []).filter((l) => l.trim()),
       gallery: (form.gallery ?? []).filter(Boolean),
-      downloads: (form.downloads ?? []).filter((d) => d.name.trim()),
       specs: form.specs?.length ? form.specs.filter((s) => s.label.trim() || s.value.trim()) : buildSpecs(form),
       bulk: product.bulk?.length ? product.bulk.filter((b) => b.qty.trim()) : buildBulk(product),
     };
@@ -584,37 +577,6 @@ export default function AdminProductEditPage() {
             </div>
           </AdminCard>
 
-          <AdminCard
-            title="Downloads & documents"
-            subtitle="Files shown under the Downloads & Documents tab — upload a real file per document"
-            action={
-              <button
-                onClick={() => set({ downloads: [...(form.downloads ?? []), { name: "", type: "PDF" }] })}
-                className="flex items-center gap-1 rounded-lg border border-line px-3 py-1.5 text-[11px] font-bold text-navy-900 hover:bg-surface"
-              >
-                <Plus className="h-3.5 w-3.5" /> Add document
-              </button>
-            }
-          >
-            <div className="space-y-2.5">
-              {form.downloads?.map((d, i) => (
-                <DocumentRow
-                  key={i}
-                  doc={d}
-                  onChange={(patch) =>
-                    set({ downloads: (form.downloads ?? []).map((x, idx) => (idx === i ? { ...x, ...patch } : x)) })
-                  }
-                  onRemove={() => set({ downloads: (form.downloads ?? []).filter((_, idx) => idx !== i) })}
-                />
-              ))}
-              {(!form.downloads || form.downloads.length === 0) && (
-                <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-xs text-gray-400">
-                  No documents yet — add certification files and user guides.
-                </p>
-              )}
-            </div>
-          </AdminCard>
-
           <AdminCard title="Description" subtitle="Rich text — headings, lists, images and links render on the product page">
             <RichTextEditor value={form.description ?? ""} onChange={(html) => set({ description: html })} />
           </AdminCard>
@@ -835,109 +797,6 @@ function ImagePicker({
         </div>
       </div>
     </AdminCard>
-  );
-}
-
-function DocumentRow({
-  doc,
-  onChange,
-  onRemove,
-}: {
-  doc: DownloadRow;
-  onChange: (patch: Partial<DownloadRow>) => void;
-  onRemove: () => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const upload = async (file: File) => {
-    setUploading(true);
-    setError(null);
-    const form = new FormData();
-    form.append("file", file);
-    try {
-      const res = await fetch("/api/admin/documents", { method: "POST", body: form });
-      const json = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(json.error ?? "Upload failed");
-        return;
-      }
-      const type = file.name.split(".").pop()?.toUpperCase() ?? "PDF";
-      onChange({ file: json.path as string, type });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const fileName = doc.file ? decodeURIComponent(doc.file.split("/").pop() ?? "") : "";
-
-  return (
-    <div className="rounded-xl border border-line bg-white p-3">
-      <div className="flex flex-wrap items-center gap-2.5">
-        <input
-          className={adminField}
-          placeholder="Name (e.g. User Guide)"
-          value={doc.name}
-          onChange={(e) => onChange({ name: e.target.value })}
-        />
-        <input
-          className={`${adminField} w-24`}
-          placeholder="Type"
-          value={doc.type}
-          onChange={(e) => onChange({ type: e.target.value })}
-        />
-        <input
-          ref={inputRef}
-          type="file"
-          accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.txt"
-          className="hidden"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) upload(file);
-            e.target.value = "";
-          }}
-        />
-        <button
-          type="button"
-          disabled={uploading}
-          onClick={() => inputRef.current?.click()}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-3 text-[11px] font-bold text-navy-900 hover:bg-surface disabled:opacity-60"
-        >
-          <Upload className="h-3.5 w-3.5 text-safety-600" />
-          {uploading ? "Uploading…" : doc.file ? "Replace file" : "Upload file"}
-        </button>
-        <button
-          onClick={onRemove}
-          aria-label={`Remove document ${doc.name || "row"}`}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-gray-400 hover:border-danger/40 hover:text-danger"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
-      </div>
-      {doc.file ? (
-        <p className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-[11px] font-semibold text-emerald-700">
-          <span className="truncate">
-            <FileText className="mr-1 inline h-3 w-3" />
-            {fileName}
-          </span>
-          <button
-            onClick={() => onChange({ file: undefined })}
-            className="shrink-0 rounded-md px-2 py-0.5 font-bold text-emerald-800 hover:bg-emerald-100"
-            aria-label="Remove uploaded file"
-          >
-            <X className="h-3 w-3" />
-          </button>
-        </p>
-      ) : (
-        <p className="mt-2 text-[11px] text-gray-400">
-          No file yet — visitors will get an auto-generated summary PDF until you upload the real document.
-        </p>
-      )}
-      {error && <p className="mt-2 text-[11px] font-semibold text-danger">{error}</p>}
-    </div>
   );
 }
 

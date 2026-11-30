@@ -20,7 +20,8 @@ import type { Brand, Product } from "@/lib/types";
 
 const COMPANY = {
   name: "KimSafety Kenya Ltd",
-  address: "KimSafety House, Enterprise Road, Industrial Area, Nairobi, Kenya",
+  // Shop location hidden until confirmed — restore the street address here when published.
+  address: "",
   phone: "+254 715 135 141",
   email: "sales@kimsafety.co.ke",
   website: "www.kimsafety.co.ke",
@@ -102,7 +103,9 @@ export async function buildBrandCatalogPdf(
     pdf.rect(0, pageH - 66, pageW, 66).fill(NAVY);
     pdf.rect(0, pageH - 69, pageW, 3).fill(SAFETY);
     pdf.font("Helvetica-Bold").fontSize(8.5).fillColor("#FFFFFF").text(COMPANY.name, padL, pageH - 48, { width: 300 });
-    pdf.font("Helvetica").fontSize(7.5).fillColor(LIGHT).text(COMPANY.address, padL, pageH - 38, { width: 360 });
+    if (COMPANY.address) {
+      pdf.font("Helvetica").fontSize(7.5).fillColor(LIGHT).text(COMPANY.address, padL, pageH - 38, { width: 360 });
+    }
     pdf
       .fontSize(7.5)
       .fillColor(SOFT)
@@ -146,7 +149,9 @@ export async function buildBrandCatalogPdf(
   if (tagline) {
     pdf.font("Helvetica-Bold").fontSize(12).fillColor(NAVY).text(tagline, textLeft, 34, { width: padR - textLeft });
   }
-  pdf.font("Helvetica").fontSize(10).fillColor(NAVY).text(COMPANY.address, textLeft, 52, { width: padR - textLeft });
+  if (COMPANY.address) {
+    pdf.font("Helvetica").fontSize(10).fillColor(NAVY).text(COMPANY.address, textLeft, 52, { width: padR - textLeft });
+  }
   pdf
     .fontSize(10)
     .fillColor(NAVY)

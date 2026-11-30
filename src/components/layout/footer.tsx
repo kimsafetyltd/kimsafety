@@ -66,10 +66,12 @@ export function Footer() {
               and laboratory equipment — serving hospitals, industries and organizations nationwide.
             </p>
             <div className="mt-5 space-y-2.5 text-sm text-white/70">
-              <p className="flex items-start gap-2.5">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-safety-400" />
-                {address}
-              </p>
+              {address ? (
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-safety-400" />
+                  {address}
+                </p>
+              ) : null}
               <p className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 shrink-0 text-safety-400" />
                 <a href={tel} className="hover:text-safety-400">{phone}</a>

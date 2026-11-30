@@ -13,7 +13,6 @@ import {
   Truck,
   ShieldCheck,
   RotateCcw,
-  FileText,
   Star,
   Boxes,
   Clock,
@@ -121,7 +120,6 @@ export function ProductDetail({
   const tabs = [
     ["description", "Description", ScrollText],
     ["specifications", "Specifications", Boxes],
-    ["downloads", "Downloads & Documents", FileText],
     ["reviews", "Reviews", Star],
     ["qa", "Questions & Answers", Users],
   ] as const;
@@ -530,43 +528,6 @@ export function ProductDetail({
                     ))}
                   </tbody>
                 </table>
-              </div>
-            )}
-
-            {tab === "downloads" && (
-              <div className="max-w-2xl space-y-3">
-                {product.downloads
-                  .map((d, i) => ({ d, i }))
-                  .filter(({ d }) => !/datasheet/i.test(d.name || ""))
-                  .map(({ d, i }) => {
-                    return (
-                      <a
-                        key={d.name + i}
-                        href={`/api/documents/${encodeURIComponent(product.sku)}/${i}`}
-                        download={d.name}
-                        className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-safety-300 hover:bg-safety-50"
-                      >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white shadow-card">
-                          <FileText className="h-5 w-5 text-danger" />
-                        </span>
-                        <span className="flex-1">
-                          <span className="block text-sm font-bold text-navy-900">{d.name}</span>
-                          <span className="block text-[11px] text-gray-400">
-                            {d.type} · {d.file ? "Download file" : "Free download"}
-                          </span>
-                        </span>
-                        {/* span (not Button) — a nested <button> would swallow the click and the anchor never downloads */}
-                        <span className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-navy-900 transition-colors group-hover:border-safety-300 group-hover:bg-safety-50">
-                          Download
-                        </span>
-                      </a>
-                    );
-                  })}
-                {product.downloads.filter((d) => !/datasheet/i.test(d.name || "")).length === 0 && (
-                  <p className="rounded-2xl border border-line bg-surface p-6 text-center text-sm text-gray-500">
-                    No documents available for this product yet.
-                  </p>
-                )}
               </div>
             )}
 

@@ -27,7 +27,6 @@ export type OrderItem = {
   qty: number;
   price?: number;
   sku?: string;
-  datasheetIndex?: number;
 };
 export type AccountOrder = {
   id: string;

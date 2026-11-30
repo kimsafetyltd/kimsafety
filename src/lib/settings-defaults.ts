@@ -6,7 +6,9 @@ export const DEFAULT_SETTINGS: Record<string, string> = {
   whatsapp: "254715135141",
   email: "sales@kimsafety.co.ke",
   purchases_email: "purchases@kimsafety.co.ke",
-  address: "KimSafety House, Enterprise Road, Industrial Area, Nairobi, Kenya",
+  // Shop location hidden until confirmed — type the address in Admin → Settings
+  // and it reappears everywhere (footer, contact page, emails, PDFs).
+  address: "",
   hours: "Mon–Sat, 8:00–18:00",
   mpesa_till: "4178866",
   delivery_fee: "350",

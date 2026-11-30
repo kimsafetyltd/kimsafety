@@ -55,7 +55,10 @@ export default async function ContactPage() {
             [Mail, "Email us", s.email, `mailto:${s.email}`],
             [WhatsAppIcon, "WhatsApp", s.phone, `https://wa.me/${s.whatsapp}`],
             [Clock, "Order deadline", "3:00 PM Nairobi", "for same-day delivery"],
-          ] as const).map(([Icon, title, a, b]) => (
+          ] as const)
+            // Shop location hidden until an address is set in Admin → Settings.
+            .filter(([, , a]) => Boolean(a))
+            .map(([Icon, title, a, b]) => (
             <div key={title as string} className="flex gap-4 rounded-2xl border border-line bg-white p-5 shadow-card">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-safety-50 text-safety-600">
                 <Icon className="h-5 w-5" />

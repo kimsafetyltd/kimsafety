@@ -137,14 +137,8 @@ export default async function RootLayout({
       `Kenya's trusted marketplace for certified industrial PPE, medical safety, fire safety, road safety and laboratory equipment. ${count} products, 15 categories, 40+ authorized brands.`,
     email: brand.email,
     telephone: brand.phone,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "Industrial Area",
-      addressLocality: "Nairobi",
-      addressRegion: "Nairobi",
-      postalCode: "00100",
-      addressCountry: "KE",
-    },
+    // Shop location hidden until confirmed — restore the PostalAddress block
+    // from git history when the address is published again.
     contactPoint: [
       {
         "@type": "ContactPoint",

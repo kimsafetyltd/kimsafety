@@ -58,7 +58,7 @@ type Token = {
 export async function renderLetterPdf(letter: LetterInput, settings: LetterSettings): Promise<Buffer> {
   const COMPANY = {
     name: settings.site_name || FALLBACK_COMPANY.name,
-    address: settings.address || FALLBACK_COMPANY.address,
+    address: settings.address || "", // Shop location hidden until confirmed (settings-defaults).
     phone: settings.phone || FALLBACK_COMPANY.phone,
     email: settings.email || FALLBACK_COMPANY.email,
     website: FALLBACK_COMPANY.website,
@@ -85,11 +85,13 @@ export async function renderLetterPdf(letter: LetterInput, settings: LetterSetti
     doc.rect(0, pageH - 66, pageW, 66).fill(NAVY);
     doc.rect(0, pageH - 69, pageW, 3).fill(SAFETY);
     doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#FFFFFF").text(COMPANY.name, padL, pageH - 48, { width: 300 });
-    doc
-      .font("Helvetica")
-      .fontSize(7.5)
-      .fillColor("#C7D2E0")
-      .text(COMPANY.address.replace(/\n/g, " "), padL, pageH - 38, { width: 360 });
+    if (COMPANY.address) {
+      doc
+        .font("Helvetica")
+        .fontSize(7.5)
+        .fillColor("#C7D2E0")
+        .text(COMPANY.address.replace(/\n/g, " "), padL, pageH - 38, { width: 360 });
+    }
     doc
       .fontSize(7.5)
       .fillColor("#93A5BE")
@@ -124,11 +126,13 @@ export async function renderLetterPdf(letter: LetterInput, settings: LetterSetti
     .fontSize(12)
     .fillColor(NAVY)
     .text(settings.tagline || "", textLeft, 34, { width: padR - textLeft });
-  doc
-    .font("Helvetica")
-    .fontSize(10)
-    .fillColor(NAVY)
-    .text(COMPANY.address.replace(/\n/g, ", "), textLeft, 50, { width: padR - textLeft });
+  if (COMPANY.address) {
+    doc
+      .font("Helvetica")
+      .fontSize(10)
+      .fillColor(NAVY)
+      .text(COMPANY.address.replace(/\n/g, ", "), textLeft, 50, { width: padR - textLeft });
+  }
   doc
     .fontSize(10)
     .fillColor(NAVY)
